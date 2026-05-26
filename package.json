@@ -1,0 +1,19 @@
+{
+  "name": "talent-management-system",
+  "version": "1.0.0",
+  "description": "Social talent management system for employee profiles, skills, and departments",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "npx tsc",
+    "start": "node dist/server.js",
+    "dev": "npx tsc && node dist/server.js",
+    "test": "npx tsc && node --test dist/tests/"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.0.0"
+  }
+}

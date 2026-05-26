@@ -1,0 +1,82 @@
+[
+  {
+    "id": "skill-001",
+    "name": "TypeScript",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-001",
+    "reviewedBy": "emp-002",
+    "createdAt": "2024-01-10T00:00:00.000Z",
+    "updatedAt": "2024-01-10T00:00:00.000Z"
+  },
+  {
+    "id": "skill-002",
+    "name": "React",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-001",
+    "reviewedBy": "emp-002",
+    "createdAt": "2024-01-10T00:00:00.000Z",
+    "updatedAt": "2024-01-10T00:00:00.000Z"
+  },
+  {
+    "id": "skill-003",
+    "name": "Node.js",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-003",
+    "reviewedBy": "emp-002",
+    "createdAt": "2024-01-11T00:00:00.000Z",
+    "updatedAt": "2024-01-11T00:00:00.000Z"
+  },
+  {
+    "id": "skill-004",
+    "name": "Figma",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-004",
+    "reviewedBy": "emp-002",
+    "createdAt": "2024-01-12T00:00:00.000Z",
+    "updatedAt": "2024-01-12T00:00:00.000Z"
+  },
+  {
+    "id": "skill-005",
+    "name": "AWS",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-003",
+    "reviewedBy": "emp-002",
+    "createdAt": "2024-01-12T00:00:00.000Z",
+    "updatedAt": "2024-01-12T00:00:00.000Z"
+  },
+  {
+    "id": "skill-006",
+    "name": "GraphQL",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-005",
+    "reviewedBy": "emp-001",
+    "createdAt": "2024-02-01T00:00:00.000Z",
+    "updatedAt": "2026-05-22T07:36:42.601Z"
+  },
+  {
+    "id": "skill-87c4cf88-83e3-47a7-9292-ae5e4a941665",
+    "name": "python",
+    "status": "approved",
+    "aliases": [],
+    "createdBy": "emp-001",
+    "reviewedBy": "emp-001",
+    "createdAt": "2026-05-22T07:47:57.273Z",
+    "updatedAt": "2026-05-22T07:48:13.894Z"
+  },
+  {
+    "id": "skill-eec0f0cf-db2f-4433-91ec-bbc142b5f3a9",
+    "name": "rust",
+    "status": "pending",
+    "aliases": [],
+    "createdBy": "emp-001",
+    "reviewedBy": null,
+    "createdAt": "2026-05-22T08:02:26.855Z",
+    "updatedAt": "2026-05-22T08:02:26.855Z"
+  }
+]

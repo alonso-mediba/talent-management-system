@@ -1,0 +1,615 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  talent-management-system - Backend Stack
+  Resources: Cognito, DynamoDB, Lambda, API Gateway (HTTP API), SNS, CloudWatch
+  Deploy to: ap-northeast-1 (Tokyo)
+
+Parameters:
+  LambdaCodeBucket:
+    Type: String
+    Description: S3 bucket name containing the Lambda deployment package (zip file)
+
+  LambdaCodeKey:
+    Type: String
+    Default: talent-management-api.zip
+    Description: S3 key for Lambda deployment package
+
+  LambdaCodeVersion:
+    Type: String
+    Default: "1"
+    Description: >
+      Change this value to force a new Lambda version on redeploy
+      (e.g. use a timestamp or git commit SHA)
+
+  AlertEmail:
+    Type: String
+    Description: Email address for operational alerts
+    AllowedPattern: "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+
+  NotificationEmail:
+    Type: String
+    Description: Email address for skill approval notifications (HR Admin)
+    AllowedPattern: "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+
+Resources:
+
+  # ─────────────────────────────────────
+  # Cognito: User Pool
+  # ─────────────────────────────────────
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: talent-management-users
+      UsernameAttributes:
+        - email
+      AutoVerifiedAttributes:
+        - email
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireUppercase: true
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: false
+      Schema:
+        - Name: role
+          AttributeDataType: String
+          Mutable: true
+          Required: false
+          StringAttributeConstraints:
+            MinLength: "1"
+            MaxLength: "20"
+      UserPoolTags:
+        Project: talent-management
+        Environment: production
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: talent-management-api-client
+      UserPoolId: !Ref UserPool
+      GenerateSecret: true
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      AccessTokenValidity: 1
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        AccessToken: hours
+        RefreshToken: days
+
+  # ─────────────────────────────────────
+  # DynamoDB: Employees Table
+  # PK: employeeId (String)
+  # GSI: departmentId-index (PK: departmentId, SK: employeeId)
+  # ─────────────────────────────────────
+  EmployeesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: talent-employees
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: employeeId
+          AttributeType: S
+        - AttributeName: departmentId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: employeeId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: departmentId-index
+          KeySchema:
+            - AttributeName: departmentId
+              KeyType: HASH
+            - AttributeName: employeeId
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      Tags:
+        - Key: Project
+          Value: talent-management
+        - Key: Environment
+          Value: production
+
+  # ─────────────────────────────────────
+  # DynamoDB: Skills Table
+  # PK: skillId (String)
+  # GSI: status-index (PK: status, SK: skillId)
+  # ─────────────────────────────────────
+  SkillsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: talent-skills
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: skillId
+          AttributeType: S
+        - AttributeName: status
+          AttributeType: S
+      KeySchema:
+        - AttributeName: skillId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: status-index
+          KeySchema:
+            - AttributeName: status
+              KeyType: HASH
+            - AttributeName: skillId
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      Tags:
+        - Key: Project
+          Value: talent-management
+        - Key: Environment
+          Value: production
+
+  # ─────────────────────────────────────
+  # DynamoDB: Departments Table
+  # PK: departmentId (String)
+  # ─────────────────────────────────────
+  DepartmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: talent-departments
+      BillingMode: PAY_PER_REQUEST
+      SSESpecification:
+        SSEEnabled: true
+      AttributeDefinitions:
+        - AttributeName: departmentId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: departmentId
+          KeyType: HASH
+      Tags:
+        - Key: Project
+          Value: talent-management
+        - Key: Environment
+          Value: production
+
+  # ─────────────────────────────────────
+  # SQS: Dead Letter Queues
+  # ─────────────────────────────────────
+  NotificationsDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: talent-management-notifications-dlq
+      MessageRetentionPeriod: 1209600
+      Tags:
+        - Key: Project
+          Value: talent-management
+
+  AlertsDLQ:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: talent-management-alerts-dlq
+      MessageRetentionPeriod: 1209600
+      Tags:
+        - Key: Project
+          Value: talent-management
+
+  # ─────────────────────────────────────
+  # SNS: Topics
+  # ─────────────────────────────────────
+  NotificationsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: talent-management-notifications
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref NotificationEmail
+      Tags:
+        - Key: Project
+          Value: talent-management
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: talent-management-alerts
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+      Tags:
+        - Key: Project
+          Value: talent-management
+
+  # ─────────────────────────────────────
+  # IAM: Lambda Execution Role (least privilege)
+  # ─────────────────────────────────────
+  LambdaExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: TalentManagementLambdaExecutionRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: lambda.amazonaws.com
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+        - arn:aws:iam::aws:policy/AWSXRayDaemonWriteAccess
+      Policies:
+        - PolicyName: TalentManagementLambdaPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # DynamoDB access — scoped to project tables only
+              - Effect: Allow
+                Action:
+                  - dynamodb:GetItem
+                  - dynamodb:PutItem
+                  - dynamodb:UpdateItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                Resource:
+                  - !GetAtt EmployeesTable.Arn
+                  - !Sub "${EmployeesTable.Arn}/index/*"
+                  - !GetAtt SkillsTable.Arn
+                  - !Sub "${SkillsTable.Arn}/index/*"
+                  - !GetAtt DepartmentsTable.Arn
+              # SNS publish — scoped to project topics only
+              - Effect: Allow
+                Action: sns:Publish
+                Resource:
+                  - !Ref NotificationsTopic
+                  - !Ref AlertsTopic
+              # CloudWatch custom metrics — scoped to project namespace
+              - Effect: Allow
+                Action: cloudwatch:PutMetricData
+                Resource: "*"
+                Condition:
+                  StringLike:
+                    cloudwatch:namespace: "TalentManagement/*"
+
+  # ─────────────────────────────────────
+  # CloudWatch: Log Groups (30-day retention)
+  # ─────────────────────────────────────
+  LambdaLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/talent-management-api
+      RetentionInDays: 30
+
+  ApiGatewayLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/apigateway/talent-management
+      RetentionInDays: 30
+
+  # ─────────────────────────────────────
+  # Lambda: Function
+  # ─────────────────────────────────────
+  ApiFunction:
+    Type: AWS::Lambda::Function
+    DependsOn: LambdaLogGroup
+    Properties:
+      FunctionName: talent-management-api
+      Description: talent-management-system API handler
+      Runtime: nodejs20.x
+      Architectures:
+        - arm64
+      Handler: dist/server.handler
+      Role: !GetAtt LambdaExecutionRole.Arn
+      MemorySize: 256
+      Timeout: 10
+      ReservedConcurrentExecutions: 100
+      TracingConfig:
+        Mode: Active
+      Code:
+        S3Bucket: !Ref LambdaCodeBucket
+        S3Key: !Ref LambdaCodeKey
+      Environment:
+        Variables:
+          EMPLOYEES_TABLE: !Ref EmployeesTable
+          SKILLS_TABLE: !Ref SkillsTable
+          DEPARTMENTS_TABLE: !Ref DepartmentsTable
+          COGNITO_USER_POOL_ID: !Ref UserPool
+          COGNITO_CLIENT_ID: !Ref UserPoolClient
+          NOTIFICATION_TOPIC_ARN: !Ref NotificationsTopic
+          ALERT_TOPIC_ARN: !Ref AlertsTopic
+          ENVIRONMENT: production
+          AWS_NODEJS_CONNECTION_REUSE_ENABLED: "1"
+      Tags:
+        Project: talent-management
+        Environment: production
+
+  # Lambda Version
+  # Update LambdaCodeVersion parameter to trigger a new version on redeploy
+  ApiFunctionVersion:
+    Type: AWS::Lambda::Version
+    DeletionPolicy: Retain
+    Properties:
+      FunctionName: !Ref ApiFunction
+      Description: !Sub "production-v${LambdaCodeVersion}"
+
+  # Lambda Alias with Provisioned Concurrency (2 warm instances)
+  ProductionAlias:
+    Type: AWS::Lambda::Alias
+    Properties:
+      Name: production
+      FunctionName: !Ref ApiFunction
+      FunctionVersion: !GetAtt ApiFunctionVersion.Version
+      ProvisionedConcurrencyConfig:
+        ProvisionedConcurrentExecutions: 2
+
+  # ─────────────────────────────────────
+  # API Gateway: HTTP API
+  # ─────────────────────────────────────
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: talent-management-api
+      Description: talent-management-system HTTP API
+      ProtocolType: HTTP
+
+  # Cognito JWT Authorizer
+  CognitoAuthorizer:
+    Type: AWS::ApiGatewayV2::Authorizer
+    Properties:
+      ApiId: !Ref HttpApi
+      AuthorizerType: JWT
+      Name: cognito-jwt-authorizer
+      IdentitySource:
+        - "$request.header.Authorization"
+      JwtConfiguration:
+        Audience:
+          - !Ref UserPoolClient
+        Issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+
+  # Lambda Proxy Integration (targeting production alias for Provisioned Concurrency)
+  LambdaIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !Sub "arn:aws:lambda:${AWS::Region}:${AWS::AccountId}:function:${ApiFunction}:production"
+      PayloadFormatVersion: "2.0"
+
+  # Route: POST /api/auth/login — no authentication required
+  LoginRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "POST /api/auth/login"
+      Target: !Sub "integrations/${LambdaIntegration}"
+      AuthorizationType: NONE
+
+  # Route: $default — all other routes require JWT authentication
+  DefaultRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "$default"
+      Target: !Sub "integrations/${LambdaIntegration}"
+      AuthorizationType: JWT
+      AuthorizerId: !Ref CognitoAuthorizer
+
+  # Stage: $default with throttling and access logging
+  DefaultStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: $default
+      AutoDeploy: true
+      AccessLogSettings:
+        DestinationArn: !GetAtt ApiGatewayLogGroup.Arn
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 200
+        ThrottlingRateLimit: 100
+
+  # Lambda Permission: allow API Gateway to invoke the production alias
+  ApiGatewayLambdaPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      Action: lambda:InvokeFunction
+      FunctionName: !Sub "${ApiFunction}:production"
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:aws:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*/*"
+
+  # ─────────────────────────────────────
+  # CloudWatch: Alarms (8 alarms — all notify AlertsTopic)
+  # ─────────────────────────────────────
+
+  # ALARM-001: Lambda error rate
+  LambdaErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-lambda-errors
+      AlarmDescription: Lambda error count > 5 per minute
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 5
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-002: Lambda throttles
+  LambdaThrottleAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-lambda-throttles
+      AlarmDescription: Lambda throttles > 10 per minute
+      Namespace: AWS/Lambda
+      MetricName: Throttles
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-003: Lambda p99 duration
+  LambdaDurationAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-lambda-duration-p99
+      AlarmDescription: Lambda p99 duration > 5000ms
+      Namespace: AWS/Lambda
+      MetricName: Duration
+      Dimensions:
+        - Name: FunctionName
+          Value: !Ref ApiFunction
+      ExtendedStatistic: p99
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 5000
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-004: API Gateway 5XX error rate
+  ApiGateway5xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-apigw-5xx
+      AlarmDescription: API Gateway 5XX error rate > 1%
+      Namespace: AWS/ApiGateway
+      MetricName: 5XXError
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0.01
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-005: API Gateway 4XX error rate
+  ApiGateway4xxAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-apigw-4xx
+      AlarmDescription: API Gateway 4XX error rate > 10%
+      Namespace: AWS/ApiGateway
+      MetricName: 4XXError
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      Statistic: Average
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0.10
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-006: API Gateway p95 latency
+  ApiGatewayLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-apigw-latency-p95
+      AlarmDescription: API Gateway p95 latency > 500ms
+      Namespace: AWS/ApiGateway
+      MetricName: Latency
+      Dimensions:
+        - Name: ApiId
+          Value: !Ref HttpApi
+      ExtendedStatistic: p95
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 500
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-007: DynamoDB system errors (employees table)
+  DynamoDBSystemErrorAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-dynamodb-errors
+      AlarmDescription: DynamoDB system errors > 0 (talent-employees)
+      Namespace: AWS/DynamoDB
+      MetricName: SystemErrors
+      Dimensions:
+        - Name: TableName
+          Value: !Ref EmployeesTable
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 0
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+  # ALARM-008: DynamoDB p99 latency (employees table)
+  DynamoDBLatencyAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: talent-management-dynamodb-latency-p99
+      AlarmDescription: DynamoDB p99 successful request latency > 10ms
+      Namespace: AWS/DynamoDB
+      MetricName: SuccessfulRequestLatency
+      Dimensions:
+        - Name: TableName
+          Value: !Ref EmployeesTable
+        - Name: Operation
+          Value: Query
+      ExtendedStatistic: p99
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 10
+      ComparisonOperator: GreaterThanThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlertsTopic
+
+Outputs:
+  ApiEndpoint:
+    Description: >
+      API Gateway endpoint URL.
+      Use as ApiGatewayEndpoint parameter when deploying frontend.yaml.
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+    Export:
+      Name: !Sub "${AWS::StackName}-ApiEndpoint"
+
+  UserPoolId:
+    Description: Cognito User Pool ID
+    Value: !Ref UserPool
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolId"
+
+  UserPoolClientId:
+    Description: Cognito User Pool Client ID
+    Value: !Ref UserPoolClient
+    Export:
+      Name: !Sub "${AWS::StackName}-UserPoolClientId"
+
+  LambdaFunctionArn:
+    Description: Lambda function ARN (for CI/CD pipeline)
+    Value: !GetAtt ApiFunction.Arn
+    Export:
+      Name: !Sub "${AWS::StackName}-LambdaFunctionArn"
+
+  EmployeesTableName:
+    Description: DynamoDB employees table name
+    Value: !Ref EmployeesTable
+    Export:
+      Name: !Sub "${AWS::StackName}-EmployeesTableName"

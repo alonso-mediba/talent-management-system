@@ -1,0 +1,128 @@
+[
+  {
+    "id": "emp-001",
+    "name": "山田 太郎",
+    "email": "yamada@example.com",
+    "departmentId": "dept-001",
+    "department": "エンジニアリング部",
+    "position": "シニアエンジニア",
+    "skills": [
+      "skill-001",
+      "skill-003",
+      "skill-005"
+    ],
+    "pendingSkills": [
+      "skill-004"
+    ],
+    "hireDate": "2020-04-01",
+    "bio": "バックエンド・クラウドインフラを担当しています。",
+    "role": "hr_admin",
+    "passwordHash": "1cc252498ce99dfb4258d8133e9bbbc6:6351f35397a380b36228d43265d70b457c02ebe8ef24cbd6d3558cd07ebef61a",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2026-05-22T07:36:22.355Z"
+  },
+  {
+    "id": "emp-002",
+    "name": "鈴木 花子",
+    "email": "suzuki@example.com",
+    "departmentId": "dept-001",
+    "department": "エンジニアリング部",
+    "position": "エンジニアリングマネージャー",
+    "skills": [
+      "skill-001",
+      "skill-002",
+      "skill-003"
+    ],
+    "pendingSkills": [],
+    "hireDate": "2019-07-01",
+    "bio": "フロントエンドチームのマネージャーです。",
+    "role": "manager",
+    "passwordHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8:8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "emp-003",
+    "name": "佐藤 次郎",
+    "email": "sato@example.com",
+    "departmentId": "dept-002",
+    "department": "プロダクト部",
+    "position": "プロダクトマネージャー",
+    "skills": [
+      "skill-003",
+      "skill-005"
+    ],
+    "pendingSkills": [
+      "skill-87c4cf88-83e3-47a7-9292-ae5e4a941665"
+    ],
+    "hireDate": "2021-04-01",
+    "bio": "プロダクト全体の設計・ロードマップを担当しています。",
+    "role": "manager",
+    "passwordHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8:8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2026-05-22T07:51:04.202Z"
+  },
+  {
+    "id": "emp-004",
+    "name": "田中 美咲",
+    "email": "tanaka@example.com",
+    "departmentId": "dept-003",
+    "department": "デザイン部",
+    "position": "UIデザイナー",
+    "skills": [
+      "skill-004",
+      "skill-002"
+    ],
+    "pendingSkills": [
+      "skill-006",
+      "skill-5fdb3dd4-da54-4b11-944a-1c65528297f3"
+    ],
+    "hireDate": "2022-10-01",
+    "bio": "ユーザーインターフェースのデザインを担当しています。",
+    "role": "employee",
+    "passwordHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8:8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2026-05-22T07:44:02.956Z"
+  },
+  {
+    "id": "emp-005",
+    "name": "伊藤 健一",
+    "email": "ito@example.com",
+    "departmentId": "dept-001",
+    "department": "エンジニアリング部",
+    "position": "フロントエンドエンジニア",
+    "skills": [
+      "skill-001",
+      "skill-002"
+    ],
+    "pendingSkills": [
+      "skill-006"
+    ],
+    "hireDate": "2023-04-01",
+    "bio": "React を使ったフロントエンド開発が得意です。",
+    "role": "employee",
+    "passwordHash": "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8:8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "createdAt": "2024-01-01T00:00:00.000Z",
+    "updatedAt": "2024-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "emp-a74e2000-fa56-4a67-a3b0-bb5911a6b2d6",
+    "name": "Diego",
+    "email": "alonso@mediba.jp",
+    "departmentId": "dept-001",
+    "department": "エンジニアリング部",
+    "position": "BPM",
+    "skills": [
+      "skill-87c4cf88-83e3-47a7-9292-ae5e4a941665"
+    ],
+    "pendingSkills": [
+      "skill-eec0f0cf-db2f-4433-91ec-bbc142b5f3a9"
+    ],
+    "hireDate": "2026-04-01",
+    "bio": "",
+    "role": "hr_admin",
+    "passwordHash": "aca4d762447df64dcba8ccb06ea1fe3c:1a56dc7c7214229e34004ce5f74a06728de9f6fd2b51f3d59e14377011c1c746",
+    "createdAt": "2026-05-22T07:37:57.213Z",
+    "updatedAt": "2026-05-22T08:02:26.854Z"
+  }
+]

@@ -1,0 +1,131 @@
+/* ── Reset & Base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; color: #333; background: #f5f6fa; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* ── Utility ── */
+.hidden { display: none !important; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.gap-1 { gap: 4px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.mt-2 { margin-top: 8px; }
+.mt-4 { margin-top: 16px; }
+.text-sm { font-size: 12px; }
+.text-muted { color: #888; }
+.text-right { text-align: right; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: opacity .15s; }
+.btn:hover { opacity: .85; }
+.btn-primary { background: #4361ee; color: #fff; }
+.btn-secondary { background: #e9ecef; color: #333; }
+.btn-success { background: #2dc653; color: #fff; }
+.btn-danger { background: #e63946; color: #fff; }
+.btn-warning { background: #f4a261; color: #fff; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-block { width: 100%; justify-content: center; }
+
+/* ── Form ── */
+.form-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.form-group label { font-size: 13px; font-weight: 600; color: #555; }
+.form-control { padding: 8px 12px; border: 1px solid #ced4da; border-radius: 6px; font-size: 14px; outline: none; transition: border-color .15s; }
+.form-control:focus { border-color: #4361ee; box-shadow: 0 0 0 3px rgba(67,97,238,.15); }
+.form-error { font-size: 12px; color: #e63946; margin-top: 4px; }
+
+/* ── Navbar ── */
+.navbar { position: sticky; top: 0; z-index: 100; display: flex; align-items: center; padding: 0 24px; height: 56px; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.1); gap: 24px; }
+.navbar-brand { font-size: 16px; font-weight: 700; color: #4361ee; flex: none; }
+.navbar-menu { display: flex; gap: 4px; flex: 1; }
+.nav-link { padding: 6px 12px; border-radius: 6px; font-size: 14px; color: #555; transition: background .15s; }
+.nav-link:hover, .nav-link.active { background: #eef0fd; color: #4361ee; }
+.navbar-user { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.role-badge { padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; background: #e9ecef; color: #555; }
+.role-badge.hr_admin { background: #ffd6e0; color: #c9184a; }
+.role-badge.manager { background: #d0f0fd; color: #0077b6; }
+.role-badge.employee { background: #d8f3dc; color: #1b4332; }
+
+/* ── Page container ── */
+.page { padding: 24px; max-width: 1100px; margin: 0 auto; }
+.page-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+/* ── Login page ── */
+.login-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+.login-card { background: #fff; border-radius: 12px; padding: 40px; width: 360px; box-shadow: 0 4px 20px rgba(0,0,0,.1); }
+.login-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.login-subtitle { font-size: 13px; color: #888; margin-bottom: 24px; }
+
+/* ── Dashboard ── */
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.stat-value { font-size: 28px; font-weight: 700; color: #4361ee; }
+.stat-label { font-size: 13px; color: #888; margin-top: 4px; }
+
+/* ── Search bar ── */
+.search-bar { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.search-bar .form-group { margin-bottom: 0; min-width: 150px; }
+.tag-select { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px; border: 1px solid #ced4da; border-radius: 6px; min-height: 38px; cursor: pointer; background: #fff; }
+.tag-option { padding: 2px 8px; border-radius: 20px; font-size: 12px; background: #e9ecef; cursor: pointer; user-select: none; }
+.tag-option.selected { background: #4361ee; color: #fff; }
+
+/* ── Employee grid ── */
+.employee-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.employee-card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); cursor: pointer; transition: box-shadow .15s, transform .15s; }
+.employee-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,.12); transform: translateY(-2px); }
+.employee-name { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+.employee-dept { font-size: 13px; color: #888; }
+.employee-position { font-size: 13px; color: #555; margin-bottom: 8px; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.skill-tag { padding: 2px 8px; border-radius: 20px; font-size: 11px; background: #eef0fd; color: #4361ee; font-weight: 500; }
+.skill-tag.pending { background: #fff3cd; color: #856404; }
+.skill-more { font-size: 11px; color: #888; padding: 2px 4px; }
+
+/* ── Pagination ── */
+.pagination { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 20px; }
+.page-btn { padding: 6px 12px; border: 1px solid #ced4da; border-radius: 6px; background: #fff; cursor: pointer; font-size: 13px; }
+.page-btn.active { background: #4361ee; color: #fff; border-color: #4361ee; }
+.page-btn:disabled { opacity: .5; cursor: not-allowed; }
+.page-info { font-size: 13px; color: #888; }
+
+/* ── Modal ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200; display: flex; align-items: center; justify-content: center; }
+.modal-content { background: #fff; border-radius: 12px; padding: 28px; max-width: 540px; width: 90%; max-height: 80vh; overflow-y: auto; position: relative; }
+.modal-close { position: absolute; top: 16px; right: 16px; background: none; border: none; font-size: 20px; cursor: pointer; color: #888; }
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.detail-row { display: flex; margin-bottom: 10px; }
+.detail-label { width: 120px; font-size: 13px; color: #888; flex-shrink: 0; }
+.detail-value { font-size: 14px; flex: 1; }
+
+/* ── Admin / Tabs ── */
+.tab-bar { display: flex; gap: 4px; border-bottom: 2px solid #e9ecef; margin-bottom: 20px; }
+.tab-btn { padding: 10px 20px; background: none; border: none; border-bottom: 2px solid transparent; font-size: 14px; cursor: pointer; color: #888; margin-bottom: -2px; font-weight: 500; }
+.tab-btn.active { color: #4361ee; border-bottom-color: #4361ee; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ── Skill rows ── */
+.skill-list { display: flex; flex-direction: column; gap: 8px; }
+.skill-row { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 8px; padding: 12px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.skill-row-name { flex: 1; font-weight: 500; }
+.skill-row-meta { font-size: 12px; color: #888; }
+.skill-row-actions { display: flex; gap: 6px; }
+
+/* ── Table ── */
+.data-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.data-table th { background: #f8f9fa; padding: 10px 14px; text-align: left; font-size: 12px; font-weight: 700; color: #555; text-transform: uppercase; }
+.data-table td { padding: 10px 14px; border-top: 1px solid #f0f0f0; font-size: 14px; vertical-align: middle; }
+.data-table tr:hover td { background: #fafbff; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 24px; right: 24px; z-index: 300; padding: 12px 20px; border-radius: 8px; background: #333; color: #fff; font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.2); }
+.toast.success { background: #2dc653; }
+.toast.error { background: #e63946; }
+
+/* ── Responsive ── */
+@media (max-width: 600px) {
+  .employee-grid { grid-template-columns: 1fr; }
+  .search-bar { flex-direction: column; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
